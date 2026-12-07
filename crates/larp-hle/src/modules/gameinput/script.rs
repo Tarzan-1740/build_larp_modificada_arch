@@ -10,6 +10,9 @@
 //! ```text
 //! <when> <what>
 //! <when>: <seconds>s since the process started | f<frame> (frames begun)
+//!         (`LARP_INPUT_SCRIPT_FROM_INPUT=1`: seconds since the title
+//!         got its input, the pipeline hold over, for runs that compare
+//!         a first run with a warm one)
 //! <what>: press <button> [<ms>]   down, held <ms> (150), up
 //!         down <button> | up <button>
 //!         stick <l|r> <x> <y>     -1 to 1, up positive; held until the
@@ -191,6 +194,9 @@ mod parse_tests {
 struct Scripted {
     host: Box<dyn Source>,
     started: Instant,
+    /// `LARP_INPUT_SCRIPT_FROM_INPUT`: the seconds count from the end of
+    /// the pipeline hold (`started` moves along while it lasts).
+    from_input: bool,
     /// Steps still to happen, in file order.
     pending: Vec<Step>,
     buttons: u32,
@@ -205,6 +211,9 @@ impl Scripted {
     /// poll is seen down by at least one reading.
     fn advance(&mut self) {
         let now = Instant::now();
+        if self.from_input && larp_gpu::pipeline::holding_input() {
+            self.started = now;
+        }
         let buttons = &mut self.buttons;
         self.releases.retain(|&(at, bit)| {
             let due = at <= now;
@@ -355,6 +364,7 @@ pub(super) fn wrap(host: Box<dyn Source>) -> Box<dyn Source> {
             Box::new(Scripted {
                 host,
                 started,
+                from_input: larp_core::switch::on("LARP_INPUT_SCRIPT_FROM_INPUT"),
                 pending: steps,
                 buttons: 0,
                 releases: Vec::new(),
@@ -391,6 +401,7 @@ mod tests {
         Scripted {
             host: Box::new(NoPad),
             started: Instant::now(),
+            from_input: false,
             pending: parse(text).unwrap(),
             buttons: 0,
             releases: Vec::new(),
