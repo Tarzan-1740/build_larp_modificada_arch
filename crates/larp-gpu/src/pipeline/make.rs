@@ -213,13 +213,17 @@ impl Pending {
             && kept_under_commit_guard(self.world.load(Ordering::Relaxed), DRAWN_COMMIT_LOW.load(Ordering::Relaxed));
         let keep_resident = (compute && !defer_compute) || keep_quad || keep_graphics_pipelines() || keep_drawn || world;
         let warming = self.needs_blob_only(keep_resident);
+        // With `LARP_PRELOAD_LOAD_BLOBS=1` ([`load_blobs_once`]) one made only
+        // for its blob is made even when its blob is on disk: from that blob,
+        // and released as before (`release_if_unasked`).
+        let skip_on_disk = warming && !load_blobs_once();
         // A pipeline made only for its blob, whose blob the warm manifest
         // names and is on disk, is passed over without being described
         // (`super::manifest`): no translation, no root signature.
-        let expected = if warming { super::manifest::expected(&self.key) } else { None };
+        let expected = if skip_on_disk { super::manifest::expected(&self.key) } else { None };
         let decision = super::manifest::warm_decision(
             super::manifest::mode(),
-            warming,
+            skip_on_disk,
             expected.is_some(),
             expected.as_deref().is_some_and(super::blobs::on_disk),
         );
@@ -228,7 +232,7 @@ impl Pending {
             skip,
             || {
                 forget_described();
-                let (made, passed) = super::blobs::unless_on_disk(warming, host);
+                let (made, passed) = super::blobs::unless_on_disk(skip_on_disk, host);
                 let name = super::blobs::take_last_name();
                 let checked = match (decision, expected.as_deref()) {
                     (super::manifest::Warm::Verify, Some(expected)) => {
@@ -574,6 +578,29 @@ pub fn configure_graphics_pipeline_residency(keep: bool) {
             }
         }
     }
+}
+
+/// `LARP_PRELOAD_LOAD_BLOBS=1`: a pipeline made only for its blob is made
+/// from that blob when it is on disk, instead of being passed over, and then
+/// released. Under Wine on NVIDIA the driver compiles a pipeline again the
+/// first time it is created from its blob (what its cache kept from the
+/// creation without one does not serve), so a preload that only writes the
+/// missing blobs leaves that compile to each pipeline's first draw; a preload
+/// with this leaves the driver's cache holding the blob's compile, without
+/// keeping the pipelines resident (`LARP_KEEP_GRAPHICS_PIPELINES` would keep
+/// them all, wanting some 64 GiB of commit).
+fn load_blobs_once() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var("LARP_PRELOAD_LOAD_BLOBS").is_ok_and(|v| v.trim() == "1");
+        if on {
+            tracing::info!(
+                "pipelines (LARP_PRELOAD_LOAD_BLOBS): those made only for their blob are made from it when it is on \
+                 disk, then released"
+            );
+        }
+        on
+    })
 }
 
 fn keep_graphics_pipelines() -> bool {
