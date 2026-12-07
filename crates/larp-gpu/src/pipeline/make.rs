@@ -1315,9 +1315,43 @@ fn queue(p: &Arc<Pending>) {
     if queue_skips_warmed(p.warmed.load(Ordering::Relaxed), p.world.load(Ordering::Relaxed)) {
         return;
     }
+    // `LARP_LAZY_PIPELINES=1`: only the graphics pipelines draws asked for
+    // in earlier runs; the rest are made at their first draw or dispatch.
+    if lazy_skips(lazy(), p.computes(), p.world.load(Ordering::Relaxed), || drawn_before(&p.key)) {
+        return;
+    }
     if super::skipped_shader(&p.shaders).is_none() && !p.shaders.is_empty() {
         start(p, QUEUED);
     }
+}
+
+/// `LARP_LAZY_PIPELINES=1`: a pipeline is made when a draw or dispatch
+/// first asks for it ([`ready`]), or, for a graphics one, at the start when
+/// draws asked for it in an earlier run (`drawn-pipelines.txt`), not for
+/// every creation of the title. For Wine with vkd3d-proton on NVIDIA,
+/// where the driver's compiler takes about a second a pipeline, several
+/// for the heaviest, and the whole set the title creates (some 80,000)
+/// took hours the first time. The menu's hold then lasts while the drawn
+/// ones are made (from their blobs after the first run); a new pipeline
+/// costs its first draw the wait for its making, once (its blob stays).
+fn lazy() -> bool {
+    static LAZY: OnceLock<bool> = OnceLock::new();
+    *LAZY.get_or_init(|| {
+        let on = larp_core::switch::on("LARP_LAZY_PIPELINES");
+        if on {
+            tracing::info!(
+                "pipelines (LARP_LAZY_PIPELINES): made at their first draw or dispatch, or at the start when draws asked for them in earlier runs; not for every creation"
+            );
+        }
+        on
+    })
+}
+
+/// Whether [`queue`] leaves a pipeline to its first draw or dispatch in
+/// lazy mode ([`lazy`]): all but the graphics ones draws asked for in an
+/// earlier run and those kept for the world's load (`LARP_KEEP_WORLD_LOAD`).
+fn lazy_skips(lazy: bool, compute: bool, world: bool, drawn_before: impl FnOnce() -> bool) -> bool {
+    lazy && !world && (compute || !drawn_before())
 }
 
 /// Whether [`queue`] leaves a pipeline to its first draw: one warmed from
