@@ -182,9 +182,9 @@ En VIctory-NVIDIA (RTX 4090 bajo Proton) casi todas las partidas se colgaban ah�
 
 ## Copia privada en GitHub (desde el 08-12)
 
-- `github.com/Tarzan-1740/build-privada`: esta build (`bin/larp-l124-p6`), los lanzadores, los perfiles, DLSS y FSR y
+- `github.com/Tarzan-1740/build_larp_modificada_arch`: esta build (`bin/larp-l124-p6`), los lanzadores, los perfiles, DLSS y FSR y
   esta guía; la rama `codigo` tiene el código fuente de la build.
-- `github.com/Tarzan-1740/build-privada-win11`: la misma build montada para Windows 11 (**sin probar allí**): se baja
+- `github.com/Tarzan-1740/build_larp_modificada_win11`: la misma build montada para Windows 11 (**sin probar allí**): se baja
   con *Code → Download ZIP* y se sigue su README.
 - Los dos son **privados**: no hacerlos públicos ni pasar los enlaces. No llevan el juego, ni partidas, ni cachés.
 - Copias locales en `repos/`.
