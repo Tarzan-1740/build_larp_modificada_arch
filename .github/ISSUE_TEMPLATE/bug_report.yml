@@ -1,0 +1,51 @@
+name: Bug report
+description: Something crashed, looks wrong or won't start
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The session's `logs/gta6-<date>.log` and `.vram` files are the most useful things you
+        can attach.
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: Exactly what you ran, variables included.
+      placeholder: VERSION=larp-l124-p6 gta6 seriess
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU, VRAM and driver version
+      placeholder: RTX 4080, 16 GB, 580.xx
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distro, desktop and GE-Proton version
+      placeholder: CachyOS, Hyprland, GE-Proton11-14
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected, what you saw, and where in the game.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Drag `logs/gta6-<date>.log` and `.vram` here. If the GPU hung, add `journalctl -k -b -1 | grep -E 'NVRM|Xid'`.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I ran `precompilar-larp.sh` after my last driver update
+        - label: Blender (or anything else heavy on the GPU) wasn't running
+        - label: I'm using `serie.ini`, not the ultra profile

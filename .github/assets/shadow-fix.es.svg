@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="Ilustración: el suelo al sol sale a cuadros antes del arreglo y limpio después">
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1d3a5"/>
+      <stop offset="1" stop-color="#dca56d"/>
+    </linearGradient>
+    <pattern id="checker" width="56" height="56" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#2a1840" opacity="0.32"/>
+      <rect x="28" y="28" width="28" height="28" fill="#2a1840" opacity="0.32"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="440" rx="20" fill="#0e0a1f"/>
+  <circle cx="40" cy="44" r="12" fill="#ff9f43"/>
+  <text x="35" y="49" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#0e0a1f">✕</text>
+  <text x="62" y="51" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Antes · LARP 1.2.4 en NVIDIA</text>
+  <circle cx="628" cy="44" r="12" fill="#4dabf7"/>
+  <text x="622" y="50" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#0e0a1f">✓</text>
+  <text x="650" y="51" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Después · + PR #3121</text>
+  
+  <clipPath id="pb"><rect x="26" y="70" width="560" height="330" rx="14"/></clipPath>
+  <g clip-path="url(#pb)">
+    <rect x="26" y="70" width="560" height="330" fill="url(#ground)"/>
+    <rect x="26" y="70" width="560" height="330" fill="url(#checker)"/>
+    <polygon points="96,130 276,130 416,270 236,270" fill="#7e6069"/>
+    <ellipse cx="471" cy="332" rx="74" ry="40" fill="#7e6069" transform="rotate(28 471 332)"/>
+    <rect x="96" y="106" width="180" height="26" rx="4" fill="#5b4a6e"/>
+    <circle cx="426" cy="292" r="44" fill="#3f8f6b"/>
+    <circle cx="414" cy="280" r="18" fill="#57ad84" opacity="0.7"/>
+  </g>
+  <rect x="26" y="70" width="560" height="330" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.15"/>
+  
+  <clipPath id="pa"><rect x="614" y="70" width="560" height="330" rx="14"/></clipPath>
+  <g clip-path="url(#pa)">
+    <rect x="614" y="70" width="560" height="330" fill="url(#ground)"/>
+    
+    <polygon points="684,130 864,130 1004,270 824,270" fill="#7e6069"/>
+    <ellipse cx="1059" cy="332" rx="74" ry="40" fill="#7e6069" transform="rotate(28 1059 332)"/>
+    <rect x="684" y="106" width="180" height="26" rx="4" fill="#5b4a6e"/>
+    <circle cx="1014" cy="292" r="44" fill="#3f8f6b"/>
+    <circle cx="1002" cy="280" r="18" fill="#57ad84" opacity="0.7"/>
+  </g>
+  <rect x="614" y="70" width="560" height="330" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.15"/>
+  <text x="1174" y="426" text-anchor="end" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace" font-size="13" fill="#8f86b8">ilustración</text>
+</svg>
