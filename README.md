@@ -145,7 +145,7 @@ compiled pipelines are written in the background and get lost if the game is kil
 
 ### ⚡ Precompiling shaders
 
-Run this after a NVIDIA driver update or a build change, and don't play while it runs (after a new driver it takes
+Run this after an NVIDIA driver update or a build change, and don't play while it runs (after a new driver it takes
 about 2 hours):
 
 ```sh
