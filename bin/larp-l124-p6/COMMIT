@@ -1,0 +1,2 @@
+f06f1bec58ae1c0bed83f093a64a3a45a7992fdc shaders: CS_RTConstantCostShadowsTileClassificationNormalCones as the whole wave
+larp/release/linux-v1.2.4 (467490690) + nuestros 4 parches de p4 + PR larpcity/larp#3121 (8fe9b3f38 f07d709bd 4ca08f2ac 668732663: rutas de sombras por teselas de #432 con la guarda, los 10 pares con su respaldo, marcas atómicas en el reemplazo de 191ecaed) + la línea WaveWide de BenjaminEmag (#432) para 2620618869072a85. Sin p5. EN PRUEBA (08-12 00:59) para las sombras a cuadros. shader-replace regenerado.

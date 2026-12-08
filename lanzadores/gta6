@@ -1,0 +1,131 @@
+#!/bin/bash
+# Atajo para jugar a GTA VI (port de Xbox) sin acordarse de las variables. Desde el 07-12 juega con LARP (casi el
+# doble de fps que victory-nv); lo de antes sigue en `gta6 nv`. Desde el 08-12 02:20 (él: "la mejor calidad posible
+# pero sin que se pete"), en Series X con los ajustes de serie de la consola: la mejor calidad que se ha visto bien.
+#   gta6              LO RECOMENDADO: LARP 1.2.4 en Series X (ajustes de la consola), sacando 1440p (tu monitor) con
+#                     DLSS calidad (dibuja a ~960p) + generación de fotogramas del driver y el tope del juego a 60;
+#                     en tu casa: 32-40 fps reales, la gráfica a 13,1 GB, el suelo limpio (prueba del 08-12 02:14)
+#   gta6 seriex       lo mismo que gta6
+#   gta6 seriess      lo de hasta el 08-12: Series S con los ajustes de serie (menos calidad, más fps: ~38)
+#   gta6 rapido       igual que gta6 con DLSS rendimiento: dibuja a 720p y saca 1440p
+#   gta6 1080         igual que gta6 sacando 1080p (dibuja a 720p)
+#   gta6 40           igual que gta6 con el tope a 40: menos fps pero más regular
+#   gta6 30           igual que gta6 con el tope de serie del juego: 30 fijos (60 en pantalla)
+#   gta6 sinfg        igual que gta6 SIN generación de fotogramas (sin imágenes deformadas al girar)
+#   gta6 nv           lo de antes, victory-nv (DLSS calidad + FG del driver, ~23-25 fps reales); sus otros modos:
+#                     gta6 nv nitido | gta6 nv sinfg | gta6 nv basico | gta6 nv 1080
+#   gta6 ayuda        esta ayuda
+# Tope de streaming en Series X: 4.000 MB (--stream-budget de LARP; el juego trae 6.236 y Series S 3.977) para que
+# la memoria de texturas no llene la gráfica en una sesión larga. TOPE_STREAMING=0 gta6 deja el del juego.
+# Los ajustes del juego van por perfiles en data-larp/perfiles/: serie.ini (el de todos los modos) y ultra.ini. El
+# que toca se copia a data-larp/7952987A/settings.ini al abrir y vuelve a su perfil al cerrar: lo que cambies con
+# F10 se queda en ese perfil. PERFIL=ultra gta6 = 48 ajustes al máximo (menos las sombras RT): NO VALE, el 08-12
+# sacó una rejilla de puntos en el suelo de su casa, iba a 23-27 fps y llenó la gráfica (15,8 GB, el vigilante
+# cerró la partida) aun con su tope de 3.500 MB.
+# Vigilante de VRAM: apunta cada segundo la memoria de la gráfica en logs/gta6-FECHA.vram, avisa a 15.000 MiB y a
+# 15.800 cierra el juego por la ventana (si la gráfica se llena, el driver de NVIDIA se come la RAM hasta reiniciar).
+# VRAM_CIERRE=0 gta6 lo deja solo avisando.
+# Lleva MangoHud (Shift izq + F1 lo oculta y lo vuelve a sacar); sin él: LARP_MANGOHUD=0 gta6 (con nv, VICTORY_MANGOHUD=0).
+# Cualquier variable del lanzador se puede poner delante, p. ej.:
+#   VERSION=larp-l124-p3 gta6       la 1.2.4 sin el arreglo de las sombras a cuadros (por defecto: larp-l124-p6)
+#   VERSION=larp-4541604-p3 gta6    la LARP de antes de la 1.2.4 (coge sola su caché)
+#   LARP_PIPELINE_WAIT_MS=8 gta6    si hay tirones al llegar a sitios nuevos
+#   LARP_RESOLUTION=3840x2160 gta6  otra salida (las de LARP: 3840x2160, 2560x1440, 1920x1080, 1664x936, 1280x720...)
+# Cada partida deja su registro en logs/gta6-FECHA.log (y la VRAM en .vram); se guardan los 20 últimos.
+# Para salir: la X de la ventana (lo compilado se guarda en cola y, si se mata el juego, se pierde).
+# Guía: ~/proyectos/gta6-pc/LEEME.md. Atajos anteriores: ~/proyectos/gta6-pc/gta6.bak-20261208-0215 (Series S) y
+# ~/proyectos/gta6-pc/gta6.bak-20261207-2321 (solo victory-nv).
+P="$HOME/proyectos/gta6-pc"
+if pgrep -x main > /dev/null; then
+    echo "gta6: el juego ya está abierto (hay un proceso «main»): cierra su ventana antes de abrirlo otra vez" >&2
+    exit 1
+fi
+modo="${1:-recomendado}"
+larp=1
+case "$modo" in
+    recomendado|60) L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}" ;;
+    seriex) L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}"
+            CONSOLA="${CONSOLA-series-x}"; PERFIL="${PERFIL-serie}" ;;
+    seriess) L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}"
+            CONSOLA="${CONSOLA-series-s}"; PERFIL="${PERFIL-serie}" ;;
+    rapido) L="$P/victory-larp.sh"; export DLSS="${DLSS-rendimiento}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}" ;;
+    1080)  L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}" LARP_RESOLUTION="${LARP_RESOLUTION-1920x1080}" ;;
+    40)    L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" LARP_FRAME_RATE="${LARP_FRAME_RATE-40}" ;;
+    30)    L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" FG="${FG-driver}" ;;
+    sinfg) L="$P/victory-larp.sh"; export DLSS="${DLSS-calidad}" LARP_FRAME_RATE="${LARP_FRAME_RATE-60}" ;;
+    nv)
+        L="$P/victory-nv.sh"; larp=""
+        case "${2:-recomendado}" in
+            recomendado) export DLSS="${DLSS-calidad}" FG="${FG-driver}" ;;
+            nitido)      export SALIDA="${SALIDA-1440}" DLSS="${DLSS-rendimiento}" FG="${FG-driver}" ;;
+            sinfg)       export DLSS="${DLSS-calidad}" ;;
+            basico)      ;;
+            1080)        export RES="${RES-1080}" ;;
+            *) echo "gta6: modo 'nv $2' no existe (gta6 nv, nv nitido, nv sinfg, nv basico, nv 1080)" >&2; exit 1 ;;
+        esac ;;
+    ayuda|-h|--help) sed -n '2,$p' "$0" | sed '/^[^#]/,$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "gta6: modo '$modo' no existe (gta6, gta6 seriex, gta6 seriess, gta6 rapido, gta6 1080, gta6 40, gta6 30, gta6 sinfg, gta6 nv, gta6 ayuda)" >&2; exit 1 ;;
+esac
+# Salida de LARP (su ajuste "resolution"; manda sobre el de F10): 1440p, la del monitor, salvo gta6 1080 o
+# LARP_RESOLUTION= delante. victory-nv no la lee.
+export LARP_RESOLUTION="${LARP_RESOLUTION-2560x1440}"
+# MangoHud: los lanzadores lo apagan salvo que se pida (para medir sin él); jugando se enciende. 07-12 23:25: con él,
+# las 88.749 pipelines precompiladas cargan igual de rápido (~3,5 ms cada una), así que no estropea la precompilación.
+export LARP_MANGOHUD="${LARP_MANGOHUD-1}" VICTORY_MANGOHUD="${VICTORY_MANGOHUD-1}"
+# Registro de cada partida en logs/ (08-12: un cuelgue de la gráfica al empezar el capítulo 1 se perdió en la terminal;
+# con el registro se ve qué shaders estaban en marcha). Se guardan los 20 últimos (~1 MB por hora de juego).
+mkdir -p "$P/logs"
+log="$P/logs/gta6-$(date +%Y%m%d-%H%M%S).log"
+for ext in log vram; do ls -1t "$P"/logs/gta6-*."$ext" 2>/dev/null | tail -n +20 | xargs -r rm -f; done
+args=(); perfil=""; clase=victory.exe
+if [ -n "$larp" ]; then
+    clase=larp.exe
+    export CONSOLA="${CONSOLA-series-x}"
+    PERFIL="${PERFIL-serie}"
+    if [ -z "${TOPE_STREAMING+x}" ]; then
+        case "$CONSOLA:$PERFIL" in
+            series-x:ultra) TOPE_STREAMING=3500 ;;
+            series-x:*) TOPE_STREAMING=4000 ;;
+            *) TOPE_STREAMING=0 ;;
+        esac
+    fi
+    ajustes="$P/data-larp/7952987A/settings.ini"
+    if [ -f "$P/data-larp/perfiles/$PERFIL.ini" ]; then
+        perfil="$P/data-larp/perfiles/$PERFIL.ini"; cp "$perfil" "$ajustes"
+    else
+        echo "gta6: no existe data-larp/perfiles/$PERFIL.ini: el juego usa settings.ini tal como está" >&2
+    fi
+    [ "${TOPE_STREAMING:-0}" != 0 ] && args=(--stream-budget "$TOPE_STREAMING")
+    echo "gta6: ${CONSOLA:-series-s}, ajustes '$PERFIL', tope de streaming ${TOPE_STREAMING:-0} MB (0 = el del juego)"
+fi
+echo "gta6: registro en $log"
+# Vigilante de VRAM (ver la cabecera). nvidia-smi en bucle: una sola carga de NVML para toda la partida.
+vram="${log%.log}.vram"
+(
+    avisado=""
+    nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 1000 2>/dev/null | while read -r u; do
+        [[ "$u" =~ ^[0-9]+$ ]] || continue
+        echo "$(date +%H:%M:%S) $u" >> "$vram"
+        if [ "${VRAM_CIERRE:-15800}" != 0 ] && [ "$u" -ge "${VRAM_CIERRE:-15800}" ]; then
+            a=$(hyprctl clients -j | python3 -c "
+import json,sys
+for c in json.load(sys.stdin):
+    if c['class']=='$clase': print(c['address']); break")
+            [ -z "$a" ] && continue
+            echo "$(date +%H:%M:%S) CIERRO EL JUEGO: la gráfica está llena ($u MiB)" >> "$vram"
+            notify-send -u critical "gta6" "La gráfica se ha llenado ($u de 16376 MiB): cierro el juego para que el driver no se coma la RAM"
+            hyprctl dispatch "hl.dsp.window.close({ window = 'address:$a' })" > /dev/null
+            break
+        elif [ -z "$avisado" ] && [ "$u" -ge "${VRAM_AVISO:-15000}" ]; then
+            avisado=1
+            echo "$(date +%H:%M:%S) AVISO: la gráfica está casi llena ($u MiB)" >> "$vram"
+            notify-send "gta6" "Gráfica casi llena: $u de 16376 MiB"
+        fi
+    done
+) &
+vig=$!
+"$L" play "${args[@]}" 2>&1 | tee "$log"
+st=${PIPESTATUS[0]}
+pkill -P "$vig" 2>/dev/null; kill "$vig" 2>/dev/null
+[ -n "$perfil" ] && cp "$ajustes" "$perfil"
+exit "$st"
