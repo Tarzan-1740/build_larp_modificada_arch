@@ -1,6 +1,6 @@
 # Build de LARP modificada (Linux)
 
-Copia privada de mi build de GTA VI para PC (Linux + NVIDIA). **No compartir.**
+Copia de mi build de GTA VI para PC (Linux + NVIDIA).
 
 | Carpeta | Qué es | Dónde va |
 |---|---|---|
